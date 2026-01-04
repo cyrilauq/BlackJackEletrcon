@@ -1,0 +1,235 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+
+  <!-- Background pattern -->
+  <div class="absolute inset-0 opacity-5">
+    <div class="absolute top-0 left-0 w-full h-full" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 40px 40px;"></div>
+  </div>
+
+  <div class="w-full max-w-7xl relative z-10">
+
+    <!-- Header Card -->
+    <div class="bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 rounded-t-2xl shadow-2xl p-6 border-b-4 border-amber-700">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg">
+            <span class="text-2xl">🃏</span>
+          </div>
+          <h1 class="text-4xl font-bold text-white tracking-wide drop-shadow-lg">
+            Blackjack
+          </h1>
+        </div>
+
+        <div class="bg-black bg-opacity-20 backdrop-blur-sm px-4 py-2 rounded-lg border border-white border-opacity-30">
+          <div class="text-xs text-white opacity-90 uppercase tracking-wider">Cartes restantes</div>
+          <div class="text-2xl font-bold text-white">{{ cards.length }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Game Area -->
+    <div class="bg-gradient-to-br from-emerald-800 via-green-700 to-emerald-900 rounded-b-2xl shadow-2xl p-8 space-y-8 border-4 border-emerald-900">
+
+      <!-- Status Bar -->
+      <div class="flex flex-wrap gap-4 items-center justify-center">
+        <div
+          class="px-6 py-3 rounded-full text-base font-bold shadow-lg transform transition-all duration-300 hover:scale-105 border-2"
+          [ngClass]="partyContinue ? 'bg-blue-500 text-white border-blue-600' : 'bg-red-500 text-white border-red-600'"
+        >
+          <span class="inline-block mr-2">
+            {{ partyContinue ? '🎮' : '🏁' }}
+          </span>
+          {{ partyContinue ? 'Partie en cours' : 'Partie terminée' }}
+        </div>
+
+        @if (winner) {
+          <div class="px-6 py-3 rounded-full bg-yellow-400 text-black font-bold shadow-lg animate-pulse border-2 border-yellow-600">
+            <span class="inline-block mr-2">🏆</span>
+            Gagnant : {{ winner === 'player' ? 'Vous' : 'Croupier' }}
+          </div>
+        }
+      </div>
+
+      <!-- Game Board -->
+      <div class="grid lg:grid-cols-2 gap-8">
+
+        <!-- Dealer Section -->
+        <div class="space-y-4">
+          <div class="bg-slate-800 rounded-xl p-6 shadow-xl border-2 border-slate-700 backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                <span>🎩</span>
+                <span>Croupier</span>
+              </h2>
+              <div class="bg-red-600 px-4 py-2 rounded-lg shadow-md border-2 border-red-700">
+                <div class="text-xs text-white opacity-90 uppercase">Score</div>
+                <div class="text-3xl font-bold text-white">{{ dealerScore }}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 min-h-[220px] bg-green-900 bg-opacity-30 rounded-lg p-4">
+              @for (card of dealerCards; track $index) {
+                <!-- Card Component -->
+                <div class="w-40 h-56 bg-white rounded-xl shadow-2xl flex flex-col relative transform transition-all duration-300 hover:scale-105 hover:-translate-y-2 border border-gray-300"
+                     [ngClass]="{
+                       'text-red-600': card.type === 'heart' || card.type === 'diamond',
+                       'text-black': card.type === 'spade' || card.type === 'club'
+                     }">
+
+                  <!-- Top left corner -->
+                  <div class="absolute top-2 left-2.5 flex flex-col items-center leading-none font-bold">
+                    <div class="text-2xl">{{ card.value }}</div>
+                    <div class="text-2xl -mt-0.5">
+                      {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                    </div>
+                  </div>
+
+                  <!-- Center pattern -->
+                  <div class="flex-1 flex items-center justify-center px-4 py-8">
+                    @if (card.value === 'A') {
+                      <div class="text-8xl">
+                        {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                      </div>
+                    }
+                    @else if (card.value === 'J' || card.value === 'Q' || card.value === 'K') {
+                      <div class="flex flex-col items-center">
+                        <div class="text-8xl font-bold">{{ card.value }}</div>
+                      </div>
+                    }
+                    @else {
+                      <div class="text-5xl">
+                        {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Bottom right corner -->
+                  <div class="absolute bottom-2 right-2.5 flex flex-col items-center leading-none font-bold transform rotate-180">
+                    <div class="text-2xl">{{ card.value }}</div>
+                    <div class="text-2xl -mt-0.5">
+                      {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Player Section -->
+        <div class="space-y-4">
+          <div class="bg-slate-800 rounded-xl p-6 shadow-xl border-2 border-slate-700 backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                <span>👤</span>
+                <span>Vous</span>
+              </h2>
+              <div class="bg-blue-600 px-4 py-2 rounded-lg shadow-md border-2 border-blue-700">
+                <div class="text-xs text-white opacity-90 uppercase">Score</div>
+                <div class="text-3xl font-bold text-white">{{ playerScore }}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 min-h-[220px] bg-green-900 bg-opacity-30 rounded-lg p-4">
+              @for (card of playerCards; track $index) {
+                <!-- Card Component -->
+                <div class="w-40 h-56 bg-white rounded-xl shadow-2xl flex flex-col relative transform transition-all duration-300 hover:scale-105 hover:-translate-y-2 border border-gray-300"
+                     [ngClass]="{
+                       'text-red-600': card.type === 'heart' || card.type === 'diamond',
+                       'text-black': card.type === 'spade' || card.type === 'club'
+                     }">
+
+                  <!-- Top left corner -->
+                  <div class="absolute top-2 left-2.5 flex flex-col items-center leading-none font-bold">
+                    <div class="text-2xl">{{ card.value }}</div>
+                    <div class="text-2xl -mt-0.5">
+                      {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                    </div>
+                  </div>
+
+                  <!-- Center pattern -->
+                  <div class="flex-1 flex items-center justify-center px-4 py-8">
+                    @if (card.value === 'A') {
+                      <div class="text-8xl">
+                        {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                      </div>
+                    }
+                    @else if (card.value === 'J' || card.value === 'Q' || card.value === 'K') {
+                      <div class="flex flex-col items-center">
+                        <div class="text-8xl font-bold">{{ card.value }}</div>
+                      </div>
+                    }
+                    @else {
+                      <div class="text-5xl">
+                        {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Bottom right corner -->
+                  <div class="absolute bottom-2 right-2.5 flex flex-col items-center leading-none font-bold transform rotate-180">
+                    <div class="text-2xl">{{ card.value }}</div>
+                    <div class="text-2xl -mt-0.5">
+                      {{ card.type === 'heart' ? '♥' : card.type === 'diamond' ? '♦' : card.type === 'spade' ? '♠' : '♣' }}
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-4 justify-center pt-4">
+        <button
+          (click)="hitCard(true)"
+          [disabled]="!playerCanHit || !partyContinue"
+          class="px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl border-2
+                 bg-emerald-500 text-white hover:bg-emerald-600 border-emerald-600
+                 disabled:bg-gray-500 disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none
+                 active:scale-95 flex items-center gap-2"
+        >
+          <span>🎴</span>
+          <span>Tirer une carte</span>
+        </button>
+
+        <button
+          (click)="passTurn()"
+          [disabled]="!partyContinue"
+          class="px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl border-2
+                 bg-orange-500 text-white hover:bg-orange-600 border-orange-600
+                 disabled:bg-gray-500 disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none
+                 active:scale-95 flex items-center gap-2"
+        >
+          <span>✋</span>
+          <span>Rester</span>
+        </button>
+
+        @if (winner) {
+          <button
+            (click)="startGame()"
+            class="px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl border-2
+                   bg-yellow-400 text-black hover:bg-yellow-500 border-yellow-600
+                   active:scale-95 flex items-center gap-2"
+          >
+            <span>🔄</span>
+            <span>Nouvelle partie</span>
+          </button>
+        }
+      </div>
+
+      <!-- Rules Footer -->
+      <div class="text-center text-green-100 text-sm opacity-75 pt-4 border-t border-green-700">
+        <p>🎯 Objectif : Obtenir 21 points ou s'en approcher sans dépasser</p>
+      </div>
+
+    </div>
+  </div>
+@if (showDialog) {
+  <app-ask-ace-value
+    [message]="dialogMessage"
+    (closed)="onDialogClosed($event)">
+  </app-ask-ace-value>
+}
+</div>

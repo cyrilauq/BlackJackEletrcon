@@ -1,0 +1,35 @@
+<div class="backdrop fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="dialog bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-2xl max-w-md w-full p-8 border-4 border-amber-600 transform transition-all duration-300">
+
+    <!-- Icon -->
+    <div class="flex justify-center mb-6">
+      <div class="w-16 h-16 bg-gradient-to-r from-amber-500 to-yellow-500 rounded-full flex items-center justify-center shadow-lg">
+        <span class="text-3xl">🃏</span>
+      </div>
+    </div>
+
+    <!-- Message -->
+    <p class="text-center text-xl font-semibold text-white mb-8 leading-relaxed">
+      {{ message }}
+    </p>
+
+    <!-- Actions -->
+    <div class="actions flex gap-4">
+      <button
+        (click)="select(1)"
+        class="flex-1 px-6 py-4 rounded-xl font-bold text-xl transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-xl border-2
+               bg-emerald-500 text-white hover:bg-emerald-600 border-emerald-600"
+      >
+        1
+      </button>
+
+      <button
+        (click)="select(11)"
+        class="flex-1 px-6 py-4 rounded-xl font-bold text-xl transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-xl border-2
+               bg-blue-500 text-white hover:bg-blue-600 border-blue-600"
+      >
+        11
+      </button>
+    </div>
+  </div>
+</div>
